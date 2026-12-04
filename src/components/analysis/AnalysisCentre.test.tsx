@@ -175,7 +175,7 @@ describe('actual analysis view', () => {
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('checkbox', { name: 'Vet' }))
     expect(within(region).getByText('Sample reminder record 10')).toBeTruthy()
-    for (const name of ['Training', 'Dentist', 'Hoof trimming', 'Massage'])
+    for (const name of ['Training', 'Dentist', 'Farrier', 'Massage'])
       fireEvent.click(screen.getByRole('checkbox', { name }))
     expect(
       screen.getByText('No appointments match these filters.'),
@@ -254,7 +254,7 @@ describe('actual analysis view', () => {
     expect(
       links
         .find((link) =>
-          link.textContent?.includes('Hoof trimming care is overdue'),
+          link.textContent?.includes('Farrier care is overdue'),
         )
         ?.getAttribute('href'),
     ).not.toContain('careView=health')

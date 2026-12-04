@@ -38,7 +38,7 @@ export const eventTypeLabels = {
   vet: 'Vet',
   training: 'Training',
   dentist: 'Dentist',
-  hoof_trimming: 'Hoof trimming',
+  hoof_trimming: 'Farrier',
   massage: 'Massage',
   other: 'Other',
 } satisfies Record<EventType, string>

@@ -30,7 +30,7 @@ export const events = {
     vet: 'Weterynarz',
     training: 'Trening',
     dentist: 'Dentysta',
-    hoof_trimming: 'Werkowanie',
+    hoof_trimming: 'Kowal',
     massage: 'Masaż',
     other: 'Inne',
   },
