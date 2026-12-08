@@ -37,7 +37,6 @@ export const eventViews = {
   overview: 'Przegląd',
   date: 'Data',
   time: 'Godzina',
-  individualStatus: 'Dla każdego konia',
   location: 'Miejsce',
   recurrence: 'Powtarzanie',
   description: 'Opis',

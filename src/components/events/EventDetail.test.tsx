@@ -51,7 +51,7 @@ async function mount(event: Partial<Doc<'events'>>, canManageEvent = false) {
   })
   await router.load()
   render(<RouterProvider router={router} />)
-  await screen.findByText('Indoor arena')
+  await screen.findByText('Schooling')
 }
 
 /** Each label must appear after the one before it. */
@@ -72,16 +72,32 @@ it('shows who leads a training session, right after when it happens', async () =
     training: { activities: ['flatwork'], format: 'lesson', rider: 'Anna' },
   })
   expect(screen.getByText('Anna')).toBeTruthy()
-  // Bookkeeping follows the facts people look for first.
-  expectInOrder(['Led by', 'Location', 'Type', 'Status'])
+  expectInOrder(['Led by', 'Location'])
+  // The page already says it is training, and training is completed per horse.
+  expect(screen.queryByText('Type', { exact: true })).toBeNull()
+  expect(screen.queryByText('Status', { exact: true })).toBeNull()
 })
+
+it.each(['training', 'hoof_trimming'] as const)(
+  'leaves out Overview when the header already says it all (%s)',
+  async (type) => {
+    await mount({
+      type,
+      date: getTodayDateKey(),
+      location: undefined,
+      description: undefined,
+    })
+    expect(screen.queryByText('Overview')).toBeNull()
+  },
+)
 
 it('shows an ordinary event’s status in the header, not as an Overview fact', async () => {
   await mount({ type: 'hoof_trimming', status: 'planned' })
   expect(screen.queryByText('Led by')).toBeNull()
   expect(screen.queryByText('Status', { exact: true })).toBeNull()
   expect(screen.getByText('Planned')).toBeTruthy()
-  expectInOrder(['Location', 'Type'])
+  expect(screen.getByText('Farrier')).toBeTruthy()
+  expect(screen.queryByText('Type', { exact: true })).toBeNull()
 })
 
 it('leaves a single day and time to the hero date block', async () => {

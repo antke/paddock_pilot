@@ -108,15 +108,27 @@ export function EventDetail({
   // The check replaces Change status: Cancel lives in the "…" menu.
   const quickComplete =
     statusInHeader && canManageEvent && canQuickCompleteEvent(event, today)
+  // The header carries an event's type and status (training is completed per
+  // horse), so Overview only appears when it has another fact to show.
+  const showOverview = Boolean(
+    completion ||
+    quickComplete ||
+    showDateFacts ||
+    !showHeader ||
+    leader ||
+    event.location ||
+    recurrenceSummary ||
+    event.description ||
+    hasProviderDetails ||
+    event.notesAfterCompletion,
+  )
   // Change status sets the status in place, so it never opens the edit form.
   const statusMenu = statusInHeader && !quickComplete ? eventStatus : undefined
   const statusField = (
     <DetailReferenceField
       label={t('eventViews.status')}
       value={
-        event.type === 'training' ? (
-          t('eventViews.individualStatus')
-        ) : canManageEvent ? (
+        canManageEvent ? (
           <span className="flex flex-wrap items-baseline gap-x-3">
             {t(`calendar.${eventStatus}`)}
             <ButtonLink
@@ -165,6 +177,8 @@ export function EventDetail({
                   <span className="sr-only">{t('eventViews.status')}: </span>
                   <EventStatusBadge status={eventStatus} />
                 </span>
+                <span>{formatEventType(event.type, locale)}</span>
+                <span aria-hidden="true">·</span>
                 <CreatorByline name={createdByName} />
               </span>
             ) : (
@@ -232,126 +246,133 @@ export function EventDetail({
       <AttendingPeople eventId={event._id} title={event.title} />
       {/* Overview is the panel title, so it matches the Horses panel; later
           groups inside this panel take the nested heading. */}
-      <DashboardSectionCard
-        title={t('eventViews.overview')}
-        size="panel"
-        contentGap="compact"
-        // Completion is a fact about this session, so it leads the facts, not the header.
-        actions={
-          completion ??
-          (quickComplete ? <EventCompletionCheck event={event} /> : undefined)
-        }
-      >
-        {/* Stacked groups at full width, so no column is left half empty. */}
-        <DetailReference>
-          <DetailReferenceList mobileColumns={2} wideColumns={3}>
-            {!isTraining && !statusInHeader && statusField}
-            {/* The hero date block already shows a single day and its time. */}
-            {showDateFacts && (
-              <DetailReferenceField
-                label={t('eventViews.date')}
-                value={formatEventDateRange(event.date, event.endDate, locale)}
-              />
-            )}
-            {!showHeader && (
-              <DetailReferenceField
-                label={t('eventViews.time')}
-                value={formatEventTime(event.time, locale)}
-              />
-            )}
-            {/* Who is running a session matters more than its bookkeeping. */}
-            {isTraining && leader && (
-              <DetailReferenceField
-                label={t('eventForm.rider')}
-                value={leader}
-              />
-            )}
-            {event.location && (
-              <DetailReferenceField
-                label={t('eventViews.location')}
-                value={event.location}
-              />
-            )}
-            <DetailReferenceField
-              label={t('eventViews.type')}
-              value={formatEventType(event.type, locale)}
-            />
-            {recurrenceSummary && (
-              <DetailReferenceField
-                label={t('eventViews.recurrence')}
-                value={recurrenceSummary}
-              />
-            )}
-            {isTraining && statusField}
-            {event.description && (
-              <DetailReferenceField
-                label={t('eventViews.description')}
-                value={event.description}
-                multiline
-                fullWidth
-              />
-            )}
-          </DetailReferenceList>
+      {showOverview && (
+        <DashboardSectionCard
+          title={t('eventViews.overview')}
+          size="panel"
+          contentGap="compact"
+          // Completion is a fact about this session, so it leads the facts, not the header.
+          actions={
+            completion ??
+            (quickComplete ? <EventCompletionCheck event={event} /> : undefined)
+          }
+        >
+          {/* Stacked groups at full width, so no column is left half empty. */}
+          <DetailReference>
+            <DetailReferenceList mobileColumns={2} wideColumns={3}>
+              {!isTraining && !statusInHeader && statusField}
+              {/* The hero date block already shows a single day and its time. */}
+              {showDateFacts && (
+                <DetailReferenceField
+                  label={t('eventViews.date')}
+                  value={formatEventDateRange(
+                    event.date,
+                    event.endDate,
+                    locale,
+                  )}
+                />
+              )}
+              {!showHeader && (
+                <DetailReferenceField
+                  label={t('eventViews.time')}
+                  value={formatEventTime(event.time, locale)}
+                />
+              )}
+              {/* Who is running a session matters more than its bookkeeping. */}
+              {isTraining && leader && (
+                <DetailReferenceField
+                  label={t('eventForm.rider')}
+                  value={leader}
+                />
+              )}
+              {event.location && (
+                <DetailReferenceField
+                  label={t('eventViews.location')}
+                  value={event.location}
+                />
+              )}
+              {!isTraining && !statusInHeader && (
+                <DetailReferenceField
+                  label={t('eventViews.type')}
+                  value={formatEventType(event.type, locale)}
+                />
+              )}
+              {recurrenceSummary && (
+                <DetailReferenceField
+                  label={t('eventViews.recurrence')}
+                  value={recurrenceSummary}
+                />
+              )}
+              {event.description && (
+                <DetailReferenceField
+                  label={t('eventViews.description')}
+                  value={event.description}
+                  multiline
+                  fullWidth
+                />
+              )}
+            </DetailReferenceList>
 
-          {hasProviderDetails && (
-            <DetailReferenceGroup
-              layout="stacked"
-              as="h3"
-              title={t('eventViews.providerCost')}
-            >
-              <DetailReferenceList mobileColumns={2} wideColumns={3}>
-                {event.providerName && (
-                  <DetailReferenceField
-                    label={t('eventViews.provider')}
-                    value={event.providerName}
-                  />
-                )}
-                {event.providerPhone && (
-                  <DetailReferenceField
-                    label={t('eventViews.providerPhone')}
-                    value={
-                      <ContactLink kind="phone" value={event.providerPhone} />
-                    }
-                  />
-                )}
-                {event.totalCost !== undefined && (
-                  <DetailReferenceField
-                    label={t('eventViews.totalCost')}
-                    value={formatCurrencyAmount(
-                      event.totalCost,
-                      locale,
-                      currency,
-                    )}
-                  />
-                )}
-                {event.costPerHorse !== undefined && (
-                  <DetailReferenceField
-                    label={t('eventViews.costPerHorse')}
-                    value={formatCurrencyAmount(
-                      event.costPerHorse,
-                      locale,
-                      currency,
-                    )}
-                  />
-                )}
-              </DetailReferenceList>
-            </DetailReferenceGroup>
-          )}
+            {hasProviderDetails && (
+              <DetailReferenceGroup
+                layout="stacked"
+                as="h3"
+                title={t('eventViews.providerCost')}
+              >
+                <DetailReferenceList mobileColumns={2} wideColumns={3}>
+                  {event.providerName && (
+                    <DetailReferenceField
+                      label={t('eventViews.provider')}
+                      value={event.providerName}
+                    />
+                  )}
+                  {event.providerPhone && (
+                    <DetailReferenceField
+                      label={t('eventViews.providerPhone')}
+                      value={
+                        <ContactLink kind="phone" value={event.providerPhone} />
+                      }
+                    />
+                  )}
+                  {event.totalCost !== undefined && (
+                    <DetailReferenceField
+                      label={t('eventViews.totalCost')}
+                      value={formatCurrencyAmount(
+                        event.totalCost,
+                        locale,
+                        currency,
+                      )}
+                    />
+                  )}
+                  {event.costPerHorse !== undefined && (
+                    <DetailReferenceField
+                      label={t('eventViews.costPerHorse')}
+                      value={formatCurrencyAmount(
+                        event.costPerHorse,
+                        locale,
+                        currency,
+                      )}
+                    />
+                  )}
+                </DetailReferenceList>
+              </DetailReferenceGroup>
+            )}
 
-          {event.notesAfterCompletion && (
-            <DetailReferenceGroup
-              layout="stacked"
-              as="h3"
-              title={t('eventViews.completion')}
-            >
-              {/* The group title already names the notes. */}
-              <p className="max-w-prose whitespace-pre-wrap text-lg leading-snug wrap-anywhere">
-                {event.notesAfterCompletion}
-              </p>
-            </DetailReferenceGroup>
-          )}
-        </DetailReference>
-      </DashboardSectionCard>
+            {event.notesAfterCompletion && (
+              <DetailReferenceGroup
+                layout="stacked"
+                as="h3"
+                title={t('eventViews.completion')}
+              >
+                {/* The group title already names the notes. */}
+                <p className="max-w-prose whitespace-pre-wrap text-lg leading-snug wrap-anywhere">
+                  {event.notesAfterCompletion}
+                </p>
+              </DetailReferenceGroup>
+            )}
+          </DetailReference>
+        </DashboardSectionCard>
+      )}
 
       {/* Each horse with its status; the summary adds declined and withdrawn horses. */}
       {showHorses && <EventParticipation eventId={event._id} horses={horses} />}
