@@ -17,7 +17,7 @@ export const currentLandingLabVariants = [
     id: 'clean-board',
     label: 'Clean Board',
     thesis:
-      'The live landing page, built on one selling point: get rid of the whiteboard and the group chat. It tidies the notes, shows how they stay tidy, then answers sharing and sign-up questions.',
+      'The live landing page shows how scattered notes and messages about a vet visit become one shared plan, leaving more time for the horses.',
     component: lazy(() => import('./variants/country/CleanBoard')),
   },
   {

@@ -3,7 +3,7 @@
 import type * as RouterModule from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { forbiddenLandingClaims } from './landingLabContent'
 import {
@@ -63,7 +63,18 @@ vi.mock('#/i18n/LanguageSelector', () => ({
   LanguageSelector: () => <span>Language</span>,
 }))
 
-afterEach(cleanup)
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const currentConcepts = [
   ['Clean Board', CleanBoard],
@@ -193,7 +204,7 @@ describe.each(currentConcepts)('%s', (label, Concept) => {
     expect(container.querySelector('footer')).toBeTruthy()
     expect(
       container.querySelectorAll('a[href="/sign-up/$"]').length,
-    ).toBeGreaterThanOrEqual(2)
+    ).toBeGreaterThanOrEqual(label === 'Clean Board' ? 1 : 2)
     expect(container.querySelector('a[href="/sign-in/$"]')).toBeTruthy()
     expect(container.querySelector('a[href="/pricing"]')).toBeTruthy()
 
@@ -201,10 +212,13 @@ describe.each(currentConcepts)('%s', (label, Concept) => {
     expect(copy).toContain('horse')
     expect(copy).toMatch(/stable|yard/)
     expect(copy).toMatch(/calendar|appointments|reminders/)
-    expect(copy).toContain('record')
-    // Clean Board's notes are unlabelled by review decision; every number in
-    // them is from a range reserved for fiction.
-    if (label !== 'Clean Board') {
+    if (label === 'Clean Board') {
+      expect(copy).toContain('care notes')
+      expect(
+        screen.getByRole('region', { name: 'An example vet visit' }),
+      ).toBeTruthy()
+    } else {
+      expect(copy).toContain('record')
       expect(copy).toContain('example')
     }
     for (const forbiddenClaim of forbiddenLandingClaims.filter(
@@ -223,11 +237,8 @@ describe('country round interactions', () => {
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual([
-      'Every yard has a board like this.',
-      'Paddock Pilot tidies it up.',
-      'Share the work. Keep what’s yours.',
-      'Fair questions, plain answers.',
-      'Wipe the whiteboard clean.',
+      'What time is the vet coming?',
+      'Save the group chat for horse photos.',
     ])
   })
 
