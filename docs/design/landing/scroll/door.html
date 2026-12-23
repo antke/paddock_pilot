@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paddock Pilot | Over the stable door</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      /* Flat planks. Both ends of the page are the same two-part door. */
+      .leaf {
+        position: relative;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            #ffffff14 0 1px,
+            transparent 1px calc(100% / var(--planks, 9))
+          ),
+          var(--green);
+        color: var(--paper);
+      }
+      .hero .over {
+        position: absolute;
+        z-index: 2;
+        inset: 0 0 auto;
+      }
+      .barn {
+        height: 100svh;
+      }
+      .live .barn {
+        position: sticky;
+        top: 0;
+      }
+      .barn img {
+        width: 100%;
+        height: 66svh;
+        object-fit: cover;
+        object-position: 60% 47%;
+      }
+      .barn .line {
+        position: absolute;
+        inset: 0 0 auto;
+        color: var(--paper);
+        background: linear-gradient(#1a0f08b0, transparent);
+        padding-bottom: 4vw;
+      }
+      .rise {
+        position: relative;
+        z-index: 1;
+        margin-top: -38svh;
+      }
+      .rise > .leaf {
+        min-height: 38svh;
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 19em);
+        align-items: center;
+        gap: 4vw;
+        padding: 3vw var(--pad);
+      }
+      .leaf h1 {
+        font-size: clamp(37px, 5.2vw, 100px);
+      }
+      .leaf > div {
+        display: grid;
+        justify-items: start;
+        gap: 1.1em;
+      }
+
+      /* The question stays while four different answers go by. */
+      .asked {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 5vw;
+        padding: 0 var(--pad);
+        background: var(--paper);
+      }
+      .asked .q {
+        display: grid;
+        align-content: center;
+        gap: 0.5em;
+        padding: 9vw 0 0;
+      }
+      .live .asked .q {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        padding: 0;
+      }
+      .asked h2 {
+        font-size: clamp(38px, 6vw, 112px);
+      }
+      .guess {
+        display: none;
+      }
+      .live .guess {
+        display: grid;
+        font-size: clamp(27px, 3.6vw, 68px);
+        color: var(--brown);
+      }
+      .guess span {
+        grid-area: 1/1;
+        opacity: 0;
+        translate: 0 0.35em;
+        transition:
+          opacity 0.25s,
+          translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .guess .now {
+        opacity: 1;
+        translate: 0 0;
+      }
+      .answers {
+        display: grid;
+        align-content: start;
+        padding: 9vw 0;
+        gap: 40px;
+        font-size: clamp(27px, 3.5vw, 66px);
+      }
+      .live .answers {
+        gap: 0;
+        padding: 26svh 0 12svh;
+      }
+      .answers > div {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+      }
+      .live .answers > div {
+        height: 58svh;
+      }
+      .answers > div:nth-child(even) {
+        justify-items: end;
+      }
+      .answers .bubble {
+        font-size: 0.62em;
+        max-width: 17em;
+      }
+      .answers > div > * {
+        rotate: var(--turn, 0deg);
+      }
+
+      .settled {
+        position: relative;
+        padding: 9vw var(--pad) 7vw;
+        background: var(--sun);
+      }
+      .settled h2 {
+        font-size: clamp(50px, 9.2vw, 176px);
+        letter-spacing: -0.045em;
+        line-height: 0.98;
+      }
+      .settled dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 3vw;
+        margin-top: 5vw;
+        padding-top: 2vw;
+        border-top: 1px solid var(--green);
+      }
+      .settled dt {
+        font: 465 clamp(23px, 2.3vw, 44px) / 1.15 'Fraunces Country', serif;
+        letter-spacing: -0.025em;
+      }
+      .settled dd {
+        margin: 0.4em 0 0;
+      }
+
+      /* The top door swings on its left hinge. The horse behind it is a still photograph. */
+      .finale {
+        position: relative;
+        background: var(--green);
+        color: var(--paper);
+      }
+      .doorway {
+        position: relative;
+        display: grid;
+        grid-template-rows: auto auto;
+        overflow: hidden;
+      }
+      .doorway picture,
+      .doorway picture img {
+        width: 100%;
+        height: 100%;
+      }
+      .doorway picture {
+        grid-area: 1/1;
+        min-height: 56svh;
+      }
+      .doorway picture img {
+        object-fit: cover;
+        object-position: 62% 38%;
+      }
+      .doorway .top {
+        display: none;
+      }
+      .doorway .bottom {
+        grid-area: 2/1;
+        z-index: 2;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: 1.1em;
+        padding: 3vw var(--pad);
+        border-top: 3px solid #0b271e;
+      }
+      .doorway .words {
+        font: 465 clamp(44px, 8.4vw, 168px) / 1 'Fraunces Country', serif;
+        letter-spacing: -0.045em;
+      }
+      /* The top door shows these words, so the heading keeps them for screen readers only. */
+      .live .on-top {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+      .end-row {
+        display: grid;
+        grid-template-columns: minmax(0, 32em) auto;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px 4vw;
+        width: 100%;
+      }
+      .end-row p {
+        color: var(--mist);
+      }
+      .live .finale {
+        height: 270svh;
+      }
+      .live .doorway {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        grid-template-rows: 58fr 42fr;
+        perspective: 190vw;
+        perspective-origin: 60% 60%;
+      }
+      .live .doorway picture {
+        min-height: 0;
+        overflow: hidden;
+      }
+      .live .doorway .top {
+        grid-area: 1/1;
+        z-index: 3;
+        display: grid;
+        align-content: end;
+        padding: 2.4vw var(--pad);
+        transform-origin: 0 50%;
+        transform: rotateY(calc(var(--open, 0) * -104deg));
+        backface-visibility: hidden;
+      }
+      .live .doorway .top::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #071a13;
+        opacity: calc(var(--open, 0) * 0.55);
+      }
+      .bolt {
+        display: none;
+      }
+      /* It joins the two leaves, then drops clear of the top one. */
+      .live .bolt {
+        display: block;
+        position: absolute;
+        z-index: 4;
+        right: calc(var(--pad) + 4em);
+        top: 58%;
+        width: 16px;
+        height: 92px;
+        margin-top: -46px;
+        border-radius: 8px;
+        background: var(--sun);
+        transform: translateY(calc(var(--bolt, 0) * 58px));
+      }
+
+      @media (max-width: 799px) {
+        .leaf {
+          --planks: 5;
+        }
+        .barn img {
+          height: 62svh;
+          object-position: 78% 50%;
+        }
+        .rise {
+          margin-top: -45svh;
+        }
+        .rise > .leaf {
+          min-height: 45svh;
+          grid-template-columns: 1fr;
+          align-content: center;
+          gap: 14px;
+          padding-block: 24px;
+        }
+        .asked {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .live .asked .q {
+          z-index: 1;
+          height: auto;
+          padding: 28px 0 18px;
+          margin-top: 48px;
+          background: var(--paper);
+        }
+        .live .answers {
+          padding: 4svh 0 8svh;
+        }
+        .live .answers > div {
+          height: 40svh;
+        }
+        .settled {
+          padding-block: 72px 56px;
+        }
+        .settled dl {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          margin-top: 32px;
+          padding-top: 24px;
+        }
+        .live .doorway {
+          perspective: 340vw;
+          grid-template-rows: 54fr 46fr;
+        }
+        .live .bolt {
+          top: 54%;
+        }
+        .doorway .bottom {
+          padding-block: 22px;
+          gap: 14px;
+        }
+        .end-row {
+          grid-template-columns: 1fr;
+          justify-items: start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div class="barn">
+          <img
+            src="../assets/barn-aisle.jpg"
+            alt="Two horses looking out into a sunlit stable aisle."
+          />
+          <nav class="line">
+            <a class="brand" href="#">Paddock Pilot</a>
+            <a class="quiet optional" href="#how">See how it works</a>
+            <a class="quiet" href="#">Sign in</a>
+          </nav>
+        </div>
+      </section>
+
+      <div class="rise">
+        <div class="leaf">
+          <h1>Less admin. <span>More time with your horse.</span></h1>
+          <div>
+            <p>
+              Your calendar, care notes, reminders and contacts, all in one
+              place.
+            </p>
+            <a class="button light" href="#">Create your account</a>
+          </div>
+        </div>
+
+        <section class="asked" id="how">
+          <div class="q">
+            <h2>What time is the vet coming?</h2>
+            <div class="guess hand" aria-hidden="true">
+              <span class="now">Ten?</span>
+              <span>Not ten, then.</span>
+              <span>Both horses?</span>
+              <span>And who’s bringing them in?</span>
+              <span>Where’s that number?</span>
+            </div>
+          </div>
+          <div class="answers">
+            <div>
+              <div class="hand" style="--turn: -4deg; color: var(--ink)">
+                Thursday<br />Vet 10 am
+              </div>
+            </div>
+            <div>
+              <div class="bubble">
+                <small>Anna in the yard chat</small>The vet can’t do ten. 11:30 now
+              </div>
+            </div>
+            <div>
+              <div class="bubble reply">
+                <small>Priya</small>Is that just Juniper or both?
+              </div>
+            </div>
+            <div>
+              <div class="bubble">
+                <small>Adam</small>Both. I’ll bring them in at 11:15. Passports
+                are in the tack room
+              </div>
+            </div>
+            <div>
+              <div class="hand slip" style="--turn: 4deg">
+                Dr Ellis<br />07700 900 184
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settled">
+          <h2>Thursday at 11:30.</h2>
+          <dl>
+            <div>
+              <dt>Vet visit</dt>
+              <dd>
+                Juniper and Bramble. Dr Ellis,
+                <span style="white-space: nowrap">07700 900 184</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Adam brings them in</dt>
+              <dd>At 11:15, so they’re ready when the vet arrives</dd>
+            </div>
+            <div>
+              <dt>Both passports</dt>
+              <dd>In the tack room</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="record" data-pass>
+          <div>
+            <h2>One horse is enough to start.</h2>
+            <p>
+              Vet visits, farrier dates, feed and documents build up in your
+              horse’s own record. Nobody else at the yard has to join, and if
+              you move, the history moves with your horse.
+            </p>
+          </div>
+          <div class="screen">
+            <img
+              src="horse-detail.jpg"
+              alt="A horse’s record in Paddock Pilot."
+            />
+          </div>
+        </section>
+
+        <section class="finale" data-scene>
+          <div class="doorway">
+            <picture>
+              <source
+                media="(max-width: 799px)"
+                srcset="../assets/stable-door.jpg"
+              />
+              <img
+                src="../assets/brick-yard.jpg"
+                alt="A bay horse looking out over its stable door."
+              />
+            </picture>
+            <div class="leaf top" aria-hidden="true">
+              <div class="words">Save the group chat</div>
+            </div>
+            <div class="bolt" aria-hidden="true"></div>
+            <div class="leaf bottom">
+              <h2 class="words">
+                <span class="on-top">Save the group chat</span> for horse
+                photos.
+              </h2>
+              <div class="end-row">
+                <p>
+                  Change the plan once in the shared calendar, and everyone
+                  helping at the yard can check it.
+                </p>
+                <a class="button light" href="#">Create your account</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span class="brand">Paddock Pilot</span>
+      <a class="quiet" href="#">Plans</a><a class="quiet" href="#">Sign in</a>
+    </footer>
+    <div class="studies">
+      <a href="yard.html">Combined</a
+      ><a href="notes.html">Notes</a><a href="day.html">Day</a
+      ><a href="door.html" aria-current="true">Door</a>
+    </div>
+
+    <script src="base.js"></script>
+    <script>
+      const finale = document.querySelector('.finale')
+      onScene.set(finale, (p) => {
+        finale.style.setProperty('--bolt', ease(span(p, 0.08, 0.2)))
+        finale.style.setProperty('--open', ease(span(p, 0.2, 0.74)))
+      })
+
+      const answers = [...document.querySelectorAll('.answers > div')]
+      const guesses = [...document.querySelectorAll('.guess span')]
+      const seen = () => {
+        const line = innerHeight * 0.62
+        const at = answers.findLastIndex(
+          (el) => el.getBoundingClientRect().top + el.offsetHeight / 2 < line,
+        )
+        guesses.forEach((g, i) => g.classList.toggle('now', i === Math.max(0, at)))
+      }
+      addEventListener('scroll', seen, { passive: true })
+      onMeasure.push(seen)
+    </script>
+  </body>
+</html>

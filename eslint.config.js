@@ -21,6 +21,7 @@ export default [
       'prettier.config.js',
       '.content-collections/generated/**',
       'convex/_generated/**',
+      'docs/**',
       '.nitro/**',
       '.output/**',
       '.tanstack/**',

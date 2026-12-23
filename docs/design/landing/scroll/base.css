@@ -1,0 +1,287 @@
+/* Shared by the three scroll studies. Colours and type roles follow ../DESIGN.md. */
+@font-face {
+  font-family: 'Fraunces Country';
+  src: url('../../../../public/fonts/fraunces/fraunces-latin-variable.woff2')
+    format('woff2');
+  font-weight: 400 700;
+}
+@font-face {
+  font-family: 'Yard Hand';
+  src: url('../../../../public/fonts/sedgwick-ave/sedgwick-ave-latin-400.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Manrope Variable';
+  src: url('../../../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+}
+:root {
+  --paper: #fcf9ef;
+  --green: #12392d;
+  --lift: #24533f;
+  --sun: #ffda69;
+  --brown: #902f22;
+  --ink: #213b52;
+  --peach: #f4c5a3;
+  --sky: #d3e6ee;
+  --mist: #e3ecdf;
+  --pad: clamp(22px, 5.4vw, 120px);
+  --body: clamp(16px, 1.42vw, 25px);
+  --small: clamp(14px, 1.16vw, 21px);
+  --h2: clamp(36px, 5vw, 88px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html.live {
+  scroll-behavior: smooth;
+}
+html {
+  background: var(--green);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--paper);
+  color: var(--green);
+  font: 500 var(--body) / 1.56 'Manrope Variable', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--sun);
+  color: var(--green);
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: 'Fraunces Country', Georgia, serif;
+  font-weight: 465;
+  letter-spacing: -0.034em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h1 span {
+  display: block;
+}
+h2 {
+  font-size: var(--h2);
+}
+p {
+  text-wrap: pretty;
+}
+.hand {
+  font-family: 'Yard Hand', cursive;
+  font-weight: 400;
+  line-height: 1.23;
+  letter-spacing: -0.02em;
+  font-variant-ligatures: none;
+}
+del {
+  text-decoration-color: var(--brown);
+  text-decoration-thickness: 0.1em;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 36px);
+  padding: clamp(14px, 1.7vw, 30px) var(--pad);
+  font-size: var(--small);
+  font-weight: 700;
+}
+.brand {
+  margin-right: auto;
+  font-size: clamp(20px, 2.1vw, 39px);
+  font-weight: 595;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.7em 1.6em;
+  border-radius: 3em;
+  background: var(--green);
+  color: var(--paper);
+  font-size: var(--small);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.button:hover {
+  background: var(--lift);
+}
+.button.light {
+  background: var(--sun);
+  color: var(--green);
+}
+.button.light:hover {
+  background: var(--paper);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  font-size: var(--small);
+  font-weight: 700;
+}
+
+.slip {
+  padding: 0.7em 0.95em;
+  background: var(--sun);
+  color: #462c20;
+}
+.slip.peach {
+  background: var(--peach);
+}
+.bubble {
+  padding: 0.7em 1.15em;
+  border-radius: 1.25em 1.25em 0.08em 1.25em;
+  background: var(--sky);
+  color: #153542;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.bubble small {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: 0.82em;
+  font-weight: 600;
+}
+.bubble.reply {
+  border-radius: 0.08em 1.25em 1.25em 1.25em;
+  background: #e2e8d3;
+  color: var(--green);
+}
+
+/* A real screen from the app, scrolled by the page. */
+.record {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7vw;
+  padding: 9vw var(--pad) 0;
+  background: var(--paper);
+  color: var(--green);
+}
+.record > div:first-child {
+  display: grid;
+  gap: 1.4em;
+  max-width: 32em;
+  padding-bottom: 9vw;
+}
+.screen {
+  justify-self: center;
+  width: min(100%, 27vw);
+  min-width: 280px;
+  height: min(78svh, 46vw);
+  min-height: 460px;
+  overflow: hidden;
+  border: 1px solid #12392d2e;
+  border-bottom: 0;
+  border-radius: 1.8em 1.8em 0 0;
+}
+.screen img {
+  width: 100%;
+  transform: translateY(calc(clamp(0, (var(--pass, 0) - 0.3) * 2.5, 1) * -20%));
+}
+
+footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 2em;
+  padding: 1.2vw var(--pad);
+  background: var(--green);
+  color: var(--paper);
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+/* Review control, not part of the design. */
+.studies {
+  position: fixed;
+  z-index: 99;
+  left: 50%;
+  bottom: 14px;
+  translate: -50%;
+  display: flex;
+  padding: 4px;
+  border-radius: 3em;
+  background: #fffffff2;
+  box-shadow: 0 6px 24px #0003;
+  font: 700 13px/1 'Manrope Variable', sans-serif;
+}
+.studies a {
+  padding: 10px 14px;
+  border-radius: 3em;
+  color: #12392d;
+  text-decoration: none;
+}
+.studies a[aria-current] {
+  background: #e3ecdf;
+}
+.clean .studies {
+  display: none;
+}
+
+@media (max-width: 799px) {
+  .line .optional {
+    display: none;
+  }
+  .line .button {
+    min-height: 44px;
+    padding-inline: 1.2em;
+  }
+  .record {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-top: 72px;
+  }
+  .record > div:first-child {
+    padding-bottom: 0;
+  }
+  .screen {
+    width: 280px;
+    height: 460px;
+  }
+  footer {
+    padding-block: 18px 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

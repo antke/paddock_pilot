@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paddock Pilot | A day at the yard</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .day {
+        position: relative;
+      }
+      /* Each part of the day is a full screen that slides over the one before it. */
+      .part {
+        --ground: var(--paper);
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 43vw;
+        min-height: 100svh;
+        background: var(--ground);
+        color: var(--green);
+      }
+      .live .part {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: hidden;
+      }
+      /* The gap holds each part still for a moment before the next one arrives. */
+      .live .part + .part {
+        margin-top: 45svh;
+      }
+      .part.straw {
+        --ground: #fdf3d0;
+      }
+      .part.mid {
+        --ground: #fdeab0;
+      }
+      .part.noon {
+        --ground: #ffdf82;
+      }
+      .part.late {
+        --ground: var(--peach);
+      }
+      .part.dusk {
+        --ground: var(--green);
+        color: var(--paper);
+      }
+      .part > div {
+        display: grid;
+        align-content: end;
+        justify-items: start;
+        gap: 0.9em;
+        padding: 0 5vw clamp(40px, 11svh, 130px) var(--pad);
+      }
+      .part h2 {
+        font-size: clamp(32px, 3.9vw, 72px);
+        max-width: 15ch;
+      }
+      .part p {
+        max-width: 31em;
+      }
+      .part time {
+        font: 465 clamp(88px, 15vw, 300px) / 0.9 'Fraunces Country', serif;
+        letter-spacing: -0.05em;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .part > img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+      }
+      .part .app {
+        overflow: hidden;
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        padding: 12svh 4vw 0;
+        background: #ecebe6;
+        height: 100%;
+        max-height: max(100svh, 520px);
+      }
+      .part .app img {
+        width: min(100%, 31vw);
+        border-radius: 1.6em 1.6em 0 0;
+      }
+      .open {
+        padding-top: 100px;
+      }
+      .part.open > div {
+        align-content: center;
+        gap: 1.5em;
+      }
+      .part.open {
+        padding: 0;
+      }
+      .open h1 {
+        font-size: clamp(40px, 5vw, 96px);
+      }
+      .open .line {
+        position: absolute;
+        inset: 0 43vw auto 0;
+        padding-right: 5vw;
+      }
+
+      /* One clock runs over all of them. The headings keep the real times. */
+      .clock {
+        display: none;
+      }
+      .live .clock {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        display: block;
+        pointer-events: none;
+      }
+      .clock > div {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+      }
+      /* Each face only shows on its own ground, so the panel's edge cuts the numbers. */
+      .face.dark {
+        clip-path: inset(var(--from, 100%) 0 var(--to, 0px));
+      }
+      .face.pale {
+        color: var(--paper);
+        clip-path: inset(var(--night, 100%) 0 0);
+      }
+      .live .part time {
+        visibility: hidden;
+      }
+      .face {
+        position: absolute;
+        left: var(--pad);
+        top: 24svh;
+        display: flex;
+        font: 465 clamp(88px, 15vw, 300px) / 1 'Fraunces Country', serif;
+        letter-spacing: -0.05em;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .reel {
+        height: 1em;
+        overflow: hidden;
+      }
+      .reel span {
+        display: block;
+        height: 1em;
+      }
+      .reel i {
+        display: block;
+        height: 1em;
+        min-width: 0.52em;
+        text-align: center;
+        font-style: normal;
+        transform: translateY(calc(var(--n, 0) * -1em));
+      }
+      .live .part:not(.open) > div:not(.app) {
+        align-content: start;
+        padding-top: calc(26svh + clamp(88px, 15vw, 300px));
+      }
+      .live .part time {
+        position: absolute;
+      }
+
+      .part.dusk .actions {
+        margin-top: 0.7em;
+      }
+
+      @media (max-width: 799px) {
+        .part {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 44svh;
+        }
+        .part > div {
+          padding: 24px var(--pad) 26px;
+          gap: 10px;
+        }
+        .part > img,
+        .part .app {
+          height: 44svh;
+        }
+        .part.open > div {
+          align-content: center;
+          padding-top: 84px;
+        }
+        .open .line {
+          inset: 0 0 auto;
+          padding-right: var(--pad);
+        }
+        .part .app {
+          padding: 24px 0 0;
+        }
+        .part .app img {
+          width: 260px;
+        }
+        .face {
+          top: 6svh;
+          font-size: 104px;
+        }
+        .live .part:not(.open) > div:not(.app) {
+          padding-top: calc(6svh + 118px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="day">
+        <div class="clock" aria-hidden="true">
+          <div>
+            <div class="face dark">
+              <div class="reel h1"></div>
+              <div class="reel h2"></div>
+              <span>:</span>
+              <div class="reel m1"></div>
+              <div class="reel m2"></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="part open">
+          <nav class="line">
+            <a class="brand" href="#">Paddock Pilot</a>
+            <a class="quiet" href="#">Sign in</a>
+          </nav>
+          <div>
+            <h1>Less admin. <span>More time with your horse.</span></h1>
+            <p>
+              Your calendar, care notes, reminders and contacts, all in one
+              place.
+            </p>
+            <a class="button" href="#">Create your account</a>
+          </div>
+          <img
+            src="../assets/stable-door.jpg"
+            alt="A bay horse with a white blaze resting its head over a stable door."
+            style="object-position: 50% 58%"
+          />
+        </section>
+
+        <section class="part straw" data-time="7:30">
+          <div>
+            <time>7:30</time>
+            <h2>Turnout’s done.</h2>
+            <p>
+              Anna ticked it off from the north paddock, so nobody drives over
+              to check.
+            </p>
+          </div>
+          <img
+            src="../assets/brick-yard.jpg"
+            alt="A bay horse looking out of its stable window."
+            style="object-position: 66% 50%"
+          />
+        </section>
+
+        <section class="part mid" data-time="9:05">
+          <div>
+            <time>9:05</time>
+            <h2>The vet can’t make ten.</h2>
+            <p>
+              You move the visit to 11:30 in the calendar. Everyone at the yard
+              sees the new time in the same place.
+            </p>
+          </div>
+          <div class="app">
+            <img src="event-list.jpg" alt="The shared calendar in Paddock Pilot." />
+          </div>
+        </section>
+
+        <section class="part noon" data-time="11:30">
+          <div>
+            <time>11:30</time>
+            <h2>Dr Ellis is here. So are both horses.</h2>
+            <p>
+              Adam brought them in at 11:15. The passports are out too, because
+              the visit said where to find them.
+            </p>
+          </div>
+          <img
+            src="../assets/barn-aisle.jpg"
+            alt="Two horses looking out into a sunlit stable aisle."
+            style="object-position: 61% 50%"
+          />
+        </section>
+
+        <section class="part late" data-time="16:00">
+          <div>
+            <time>16:00</time>
+            <h2>“When was Juniper’s last trim?”</h2>
+            <p>
+              The farrier asks and you know. Every visit stays in your horse’s
+              own record, and moves with your horse if you change yards.
+            </p>
+          </div>
+          <div class="app">
+            <img src="horse-detail.jpg" alt="A horse’s record in Paddock Pilot." />
+          </div>
+        </section>
+
+        <section class="part dusk" data-time="18:10" id="end">
+          <div>
+            <time>18:10</time>
+            <h2>Save the group chat for horse photos.</h2>
+            <p>
+              Tomorrow’s plan is already in the calendar. Start with one horse,
+              and add your yard when you’re ready.
+            </p>
+            <div class="actions">
+              <a class="button light" href="#">Create your account</a>
+            </div>
+          </div>
+          <img
+            src="../../../../public/landing-lab/stable-aisle-1600.jpg"
+            alt="A stable aisle in the evening, lights on, horses looking out."
+            style="object-position: 50% 60%"
+          />
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span class="brand">Paddock Pilot</span>
+      <a class="quiet" href="#">Plans</a><a class="quiet" href="#">Sign in</a>
+    </footer>
+    <div class="studies">
+      <a href="yard.html">Combined</a
+      ><a href="notes.html">Notes</a><a href="day.html" aria-current="true">Day</a
+      ><a href="door.html">Door</a>
+    </div>
+
+    <script src="base.js"></script>
+    <script>
+      const day = document.querySelector('.day')
+      const clock = day.querySelector('.clock')
+      const parts = [...day.querySelectorAll('.part')]
+      const minutes = (s) => s.split(':').reduce((h, m) => +h * 60 + +m)
+      const dark = clock.querySelector('.face')
+      const reels = ['h1', 'h2', 'm1', 'm2'].map((c) => {
+        const reel = clock.querySelector(`.${c}`)
+        // One digit past nine lets 9 roll on to 0. The tens of the hour stay blank until 10.
+        const digits =
+          c === 'h1'
+            ? ['', 1, 2]
+            : c === 'm1'
+              ? [0, 1, 2, 3, 4, 5, 0]
+              : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+        reel.innerHTML = digits.map((d) => `<i>${d}</i>`).join('')
+        return reel
+      })
+      const pale = dark.cloneNode(true)
+      pale.className = 'face pale'
+      dark.after(pale)
+      const twins = [...pale.querySelectorAll('.reel')]
+      const starts = []
+      onMeasure.push(() => {
+        // Sticky boxes report where they are stuck, so add up the flow instead.
+        let y = 0
+        parts.forEach((part, i) => {
+          starts[i] = y + parseFloat(getComputedStyle(part).marginTop)
+          y = starts[i] + part.offsetHeight
+        })
+      })
+      // Digits spend most of each minute at rest, so stopping anywhere leaves a readable time.
+      const settle = (n) => Math.floor(n) + ease(span(n % 1, 0.3, 0.7))
+      // A digit only turns while the ones to its right pass zero, as on a mechanical counter.
+      const roll = (value, size) => {
+        const unit = value / size
+        return Math.floor(unit) + clamp((value % size) - (size - 1))
+      }
+      function tick() {
+        if (!live.matches) return
+        const y = -day.getBoundingClientRect().top
+        const view = innerHeight
+        let now = minutes(parts[1].dataset.time)
+        parts.forEach((part, i) => {
+          if (i < 2) return
+          const arrive = span(y, starts[i] - view, starts[i] - view * 0.12)
+          const from = minutes(parts[i - 1].dataset.time)
+          if (arrive > 0)
+            now = from + (minutes(part.dataset.time) - from) * ease(arrive)
+        })
+        now = settle(now)
+        const m = now % 60
+        const h = Math.floor(now / 60) + clamp(m - 59)
+        const values = [
+          h < 9 ? 0 : Math.max(0, roll(h, 10)),
+          h % 10,
+          roll(m, 10),
+          m % 10,
+        ]
+        for (const set of [reels, twins]) {
+          set.forEach((reel, i) => reel.style.setProperty('--n', values[i]))
+          set[0].style.width = `${clamp(h - 9) * 0.52}em`
+          set[0].style.minWidth = 0
+        }
+        const top = dark.offsetTop
+        const size = dark.offsetHeight
+        const edge = (start) =>
+          Math.min(size, Math.max(0, start - y - top))
+        const night = edge(starts.at(-1))
+        dark.style.setProperty('--from', `${edge(starts[1])}px`)
+        dark.style.setProperty('--to', `${size - night}px`)
+        pale.style.setProperty('--night', `${night}px`)
+      }
+      onMeasure.push(tick)
+      addEventListener('scroll', () => requestAnimationFrame(tick), {
+        passive: true,
+      })
+    </script>
+  </body>
+</html>

@@ -1,21 +1,20 @@
 import { Link } from '@tanstack/react-router'
 import { useRef } from 'react'
-import { LanguageSelector } from '#/i18n/LanguageSelector'
-import { useT } from '#/i18n/LocaleProvider'
+import { useLocale, useT } from '#/i18n/LocaleProvider'
 import { CountryPage } from './CountryLandingHero'
+import { DownArrow, LandingFooter } from './LandingFooter'
 import { YardBoard } from './YardBoard'
 import type { YardBoardHandle } from './YardBoard'
+import { YardLandingPage } from './YardLandingPage'
 import './publicLanding.css'
 
-function DownArrow() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3v17m-7-7 7 7 7-7" />
-    </svg>
-  )
+/** English visitors get the scroll-driven page. Polish keeps the board page until its copy is written. */
+export function PublicLandingPage() {
+  const { locale } = useLocale()
+  return locale === 'pl' ? <BoardLandingPage /> : <YardLandingPage />
 }
 
-export function PublicLandingPage() {
+export function BoardLandingPage() {
   const t = useT()
   const board = useRef<YardBoardHandle>(null)
   const home = useRef<HTMLAnchorElement>(null)
@@ -82,30 +81,7 @@ export function PublicLandingPage() {
             </Link>
           </section>
         </main>
-        <footer className="lp-footer">
-          <span className="lp-brand">Paddock Pilot</span>
-          <nav aria-label={t('navigation.footer')}>
-            <Link to="/pricing">{t('navigation.plans')}</Link>
-            <Link to="/sign-in/$">{t('navigation.signIn')}</Link>
-            <LanguageSelector compact />
-            <button
-              type="button"
-              onClick={() => {
-                home.current?.focus({ preventScroll: true })
-                window.scrollTo({
-                  top: 0,
-                  behavior: window.matchMedia(
-                    '(prefers-reduced-motion: reduce)',
-                  ).matches
-                    ? 'instant'
-                    : 'smooth',
-                })
-              }}
-            >
-              {t('publicLanding.back')} <DownArrow />
-            </button>
-          </nav>
-        </footer>
+        <LandingFooter home={home} />
       </div>
     </CountryPage>
   )

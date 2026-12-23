@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paddock Pilot | Notes to plan, and an open door</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .leaf {
+        --planks: 9;
+        position: relative;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            #ffffff14 0 1px,
+            transparent 1px calc(100% / var(--planks))
+          ),
+          var(--green);
+        color: var(--paper);
+      }
+
+      /* Opening: the page closes a lower door in front of the photograph. */
+      .barn {
+        height: 100svh;
+      }
+      .live .barn {
+        position: sticky;
+        top: 0;
+      }
+      .barn img {
+        width: 100%;
+        height: 66svh;
+        object-fit: cover;
+        object-position: 60% 47%;
+      }
+      .barn .line {
+        position: absolute;
+        inset: 0 0 auto;
+        padding-bottom: 4vw;
+        color: var(--paper);
+        background: linear-gradient(#1a0f08b0, transparent);
+      }
+      .rise {
+        position: relative;
+        z-index: 1;
+        margin-top: -38svh;
+      }
+      .rise > .leaf {
+        min-height: 38svh;
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 19em);
+        align-items: center;
+        gap: 4vw;
+        padding: 3vw var(--pad);
+      }
+      .leaf h1 {
+        font-size: clamp(37px, 5.2vw, 100px);
+      }
+      .rise > .leaf > div {
+        display: grid;
+        justify-items: start;
+        gap: 1.1em;
+      }
+
+      /* Middle: every note flies to its own line in Thursday's plan. */
+      .sort {
+        position: relative;
+        background: var(--paper);
+      }
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .plan {
+        order: 1;
+      }
+      .ask {
+        display: grid;
+        justify-items: center;
+        gap: 1.2em;
+        padding: 9vw var(--pad) 3vw;
+        text-align: center;
+      }
+      .ask h2 {
+        max-width: 13ch;
+      }
+      .ask p {
+        max-width: 33ch;
+      }
+      .tide {
+        display: none;
+      }
+      .plan {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+        align-content: center;
+        gap: 5vw;
+        padding: 7vw var(--pad);
+        background: var(--green);
+        color: var(--paper);
+      }
+      .plan h2 {
+        font-size: clamp(46px, 6.6vw, 120px);
+      }
+      .plan header p {
+        margin-top: 1.1em;
+        max-width: 22em;
+        color: var(--mist);
+      }
+      .rows {
+        padding: 0;
+        list-style: none;
+      }
+      .rows li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 5.2em 1fr;
+        align-items: baseline;
+        gap: 0 1.2em;
+        padding: clamp(12px, 3.1svh, 40px) 0;
+      }
+      .rows li::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 1px;
+        background: #e6eed955;
+        transform: scaleX(var(--in, 1));
+        transform-origin: left;
+      }
+      .rows time {
+        font: 465 clamp(24px, 2.5vw, 48px) / 1.1 'Fraunces Country', serif;
+        letter-spacing: -0.025em;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .rows h3 {
+        font-size: clamp(22px, 2.35vw, 44px);
+        letter-spacing: -0.025em;
+      }
+      .rows p {
+        grid-column: 2;
+        margin-top: 0.35em;
+        color: var(--mist);
+        line-height: 1.45;
+      }
+      .rows .vet time {
+        color: var(--sun);
+      }
+
+      .notes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 26px 48px;
+        padding: 0 var(--pad) 8vw;
+        font-size: clamp(19px, 2.3vw, 44px);
+      }
+      .notes .bubble {
+        max-width: 15em;
+        font-size: clamp(14px, 1.45vw, 26px);
+      }
+      .notes .n-time {
+        font-size: clamp(16px, 1.75vw, 32px);
+      }
+      .note {
+        width: max-content;
+        max-width: 84vw;
+        rotate: var(--turn, 0deg);
+      }
+      .note.plain {
+        color: var(--ink);
+        transition: color 0.25s;
+      }
+      .note.red {
+        color: var(--brown);
+        transition: color 0.25s;
+      }
+      .ring {
+        position: relative;
+      }
+      .ring svg {
+        position: absolute;
+        inset: -25% -22%;
+        width: 144%;
+        height: 144%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.1;
+      }
+
+      .live .sort {
+        height: 270svh;
+      }
+      .live .stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+      }
+      .live :is(.ask, .plan, .notes, .tide) {
+        position: absolute;
+        inset: 0;
+      }
+      .live .ask {
+        align-content: center;
+        padding-block: 0;
+        opacity: calc(1 - var(--gone, 0));
+        transform: translateY(calc(var(--gone, 0) * -9svh));
+      }
+      .live .plan {
+        padding-block: 0;
+        background: none;
+      }
+      .live .tide {
+        display: block;
+        background: var(--green);
+        transform: translateY(calc((1 - var(--tide, 0)) * 101%));
+      }
+      .live .notes {
+        display: block;
+        padding: 0;
+        pointer-events: none;
+      }
+      .live .note {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        transform-origin: 0 50%;
+        will-change: transform;
+      }
+      .live .note.plain.wet {
+        color: var(--paper);
+      }
+      .live .note.red.wet {
+        color: #f0ab97;
+      }
+      .live .lands {
+        opacity: var(--in, 0);
+      }
+      .n-day { --x: 6%; --y: 12%; --turn: -4deg; font-size: 1.5em; }
+      .n-vet { --x: 7%; --y: 22%; --turn: -4deg; font-size: 1.35em; }
+      .n-both { --x: 22%; --y: 17%; --turn: 8deg; }
+      .n-dr { --x: 8%; --y: 41%; --turn: -4deg; }
+      .n-adam { --x: 6%; --y: 65%; --turn: 3deg; }
+      .n-turn { --x: 78%; --y: 11%; --turn: 6deg; }
+      .n-time { --x: 73%; --y: 42%; }
+      .n-pass { --x: 77%; --y: 62%; --turn: 3deg; }
+      .n-farrier { --x: 70%; --y: 80%; --turn: -3deg; }
+
+      /* The record: the real timeline, searched for "trim". The answer needs no motion. */
+      .record {
+        padding-block: 7vw;
+      }
+      .record > div:first-child {
+        padding-bottom: 0;
+      }
+      .screen {
+        width: min(100%, 33vw, 54svh);
+        height: auto;
+        min-height: 0;
+        border: 1px solid #12392d2e;
+        border-radius: 1em;
+      }
+      .screen img {
+        display: block;
+        transform: none;
+      }
+
+      /* Ending: the top door swings on its left hinge. The photograph stays still. */
+      .finale {
+        position: relative;
+        background: var(--green);
+      }
+      .doorway {
+        position: relative;
+        display: grid;
+        overflow: hidden;
+      }
+      .doorway picture {
+        grid-area: 1/1;
+        height: 56svh;
+        min-height: 260px;
+      }
+      .doorway picture img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 62% 38%;
+      }
+      .doorway .top {
+        display: none;
+      }
+      .doorway .bottom {
+        grid-area: 2/1;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 21em);
+        align-items: center;
+        gap: 4vw;
+        padding: 3vw var(--pad);
+        border-top: 3px solid #0b271e;
+      }
+      .doorway h2 {
+        font-size: clamp(38px, 5.6vw, 108px);
+      }
+      .doorway .bottom > div {
+        display: grid;
+        justify-items: start;
+        gap: 1.1em;
+      }
+      .live .finale {
+        height: 145svh;
+      }
+      .live .doorway {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        grid-template-rows: 62fr 38fr;
+        /* Eye level sits on the join, so the leaf's bottom edge never lifts off it. */
+        perspective: 190vw;
+        perspective-origin: 60% 62%;
+      }
+      .live .doorway picture {
+        height: auto;
+        min-height: 0;
+        overflow: hidden;
+      }
+      @media (min-width: 800px) {
+        /* Sit the horse's chin just above the lower door at any window shape. */
+        .live .doorway picture img {
+          object-position: 62% min(0px, 62svh - 46.5vw);
+        }
+        .live .doorway .bottom {
+          padding-block: 1.5vw;
+        }
+        .live .doorway h2 {
+          font-size: clamp(38px, min(5.6vw, 8.6svh), 108px);
+        }
+      }
+      .live .doorway .top {
+        grid-area: 1/1;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 5vw;
+        padding: 3vw var(--pad);
+        color: #c9d6c8;
+        font-size: clamp(23px, 2.5vw, 48px);
+        transform-origin: 0 50%;
+        transform: rotateY(calc(var(--open, 0) * -1rad));
+        backface-visibility: hidden;
+      }
+      .top span {
+        text-decoration: line-through 2px #e39a83;
+        rotate: -3deg;
+      }
+      .top span:nth-child(2) {
+        rotate: 2deg;
+      }
+
+      @media (max-width: 799px) {
+        .leaf {
+          --planks: 5;
+        }
+        .barn img {
+          height: 62svh;
+          object-position: 78% 50%;
+        }
+        .rise {
+          margin-top: -45svh;
+        }
+        .rise > .leaf {
+          min-height: 45svh;
+          grid-template-columns: 1fr;
+          align-content: center;
+          gap: 14px;
+          padding-block: 24px;
+        }
+        .plan {
+          grid-template-columns: 1fr;
+          gap: 26px;
+        }
+        .plan header p {
+          margin-top: 0.6em;
+          line-height: 1.45;
+        }
+        .rows li {
+          grid-template-columns: 3.9em 1fr;
+          gap: 0 10px;
+        }
+        .live .ask {
+          align-content: start;
+          padding-top: 13svh;
+          gap: 14px;
+        }
+        .notes { font-size: 21px; }
+        .n-day { --x: 6%; --y: 43%; font-size: 1.35em; }
+        .n-vet { --x: 6%; --y: 48.5%; font-size: 1.25em; }
+        .n-both { --x: 38%; --y: 43%; }
+        .n-turn { --x: 57%; --y: 38%; font-size: 0.9em; }
+        .n-time { --x: 40%; --y: 52.5%; z-index: 1; }
+        .n-dr { --x: 5%; --y: 67%; }
+        .n-pass { --x: 63%; --y: 69%; }
+        .n-adam { --x: 14%; --y: 78%; }
+        .n-farrier { --x: 8%; --y: 94%; }
+        .record {
+          padding-block: 60px;
+        }
+        .screen {
+          width: 100%;
+        }
+        .live .doorway {
+          perspective: 340vw;
+          perspective-origin: 60% 54%;
+          grid-template-rows: 54fr 46fr;
+        }
+        .live .doorway .top {
+          flex-direction: column;
+          align-items: start;
+          justify-content: center;
+          gap: 14px;
+        }
+        .doorway .bottom {
+          grid-template-columns: 1fr;
+          align-content: center;
+          gap: 14px;
+          padding-block: 24px;
+        }
+      }
+      @media (max-width: 359px) {
+        .notes { font-size: 17px; }
+        .notes .bubble { font-size: 12px; }
+        .n-time { --x: 34%; }
+        .n-adam { --y: 77%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="barn">
+        <img
+          src="../assets/barn-aisle.jpg"
+          alt="Two horses looking out into a sunlit stable aisle."
+        />
+        <nav class="line">
+          <a class="brand" href="#">Paddock Pilot</a>
+          <a class="quiet optional" href="#how">See how it works</a>
+          <a class="quiet" href="#">Sign in</a>
+        </nav>
+      </section>
+
+      <div class="rise">
+        <div class="leaf">
+          <h1>Less admin. <span>More time with your horse.</span></h1>
+          <div>
+            <p>
+              Your calendar, care notes, reminders and contacts, all in one
+              place.
+            </p>
+            <a class="button light" href="#">Create your account</a>
+          </div>
+        </div>
+
+        <section class="sort" data-scene id="how">
+          <div class="stage">
+            <div class="ask">
+              <h2>What time is the vet coming?</h2>
+              <p>
+                The whiteboard says ten. Someone changed it in the group chat.
+                The vet’s number is on a sticky note.
+              </p>
+            </div>
+            <div class="tide"></div>
+            <div class="plan">
+              <header>
+                <h2 class="lands" id="t-day">Thursday</h2>
+                <p class="lands" id="t-intro">
+                  Change the plan once in the shared calendar. Everyone helping
+                  at the yard can check it.
+                </p>
+              </header>
+              <ol class="rows">
+                <li id="r-turn">
+                  <time class="lands">7:30</time>
+                  <h3 class="lands">Turnout</h3>
+                  <p class="lands">Anna, north paddock</p>
+                </li>
+                <li id="r-adam">
+                  <time class="lands">11:15</time>
+                  <h3 class="lands">Bring both horses in</h3>
+                  <p class="lands">Adam. Passports are in the tack room</p>
+                </li>
+                <li id="r-vet" class="vet">
+                  <time class="lands" id="t-time">11:30</time>
+                  <h3 class="lands" id="t-vet">
+                    Vet visit, Juniper and Bramble
+                  </h3>
+                  <p class="lands" id="t-dr">Dr Ellis, 07700 900 184</p>
+                </li>
+                <li id="r-farrier">
+                  <time class="lands">4:00</time>
+                  <h3 class="lands">Farrier</h3>
+                  <p class="lands">Bramble</p>
+                </li>
+              </ol>
+            </div>
+            <div
+              class="notes"
+              role="img"
+              aria-label="A crossed-out appointment on the whiteboard, the new time in a chat message, and the vet’s number on a sticky note."
+            >
+              <div class="note hand plain n-day" data-to="t-day">Thursday</div>
+              <div class="note hand plain n-vet" data-to="t-vet">
+                Vet <del>10 am</del>
+              </div>
+              <div class="note hand red ring n-both">
+                Both?
+                <svg viewBox="0 0 96 48">
+                  <path d="M75 5C41 -2 6 6 4 25S56 52 82 37S86 1 57 3" />
+                </svg>
+              </div>
+              <div class="note hand slip peach n-turn" data-to="r-turn">
+                Turnout 7:30<br />Anna<br />North paddock
+              </div>
+              <div class="note bubble n-time" data-to="t-time">
+                <small>Anna in the yard chat</small>11:30 now. Both horses!
+              </div>
+              <div class="note hand slip n-dr" data-to="t-dr">
+                Dr Ellis<br />07700 900 184
+              </div>
+              <div class="note hand red n-pass">Passports?!</div>
+              <div class="note bubble reply n-adam" data-to="r-adam">
+                <small>Adam</small>Passports in the tack room. I’ll bring both
+                in at 11:15.
+              </div>
+              <div class="note hand plain n-farrier" data-to="r-farrier">
+                Bramble, farrier 4pm
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="record" data-pass>
+          <div>
+            <h2>When was Juniper’s last trim?</h2>
+            <p>
+              It’s in the record, along with every vet visit and medicine. You
+              can start with one horse. Nobody else at your yard has to join,
+              and the history moves when your horse does.
+            </p>
+          </div>
+          <div class="screen">
+            <img
+              src="trim.jpg"
+              alt="Juniper’s timeline in Paddock Pilot, searched for “trim”. It shows a farrier visit by Ben Carter on 6 December 2026, trim completed."
+            />
+          </div>
+        </section>
+
+        <section class="finale" data-scene>
+          <div class="doorway">
+            <picture>
+              <source
+                media="(max-width: 799px)"
+                srcset="../assets/stable-door.jpg"
+              />
+              <img
+                src="../assets/brick-yard.jpg"
+                alt="A bay horse looking out over its stable door."
+              />
+            </picture>
+            <div class="leaf top hand" aria-hidden="true">
+              <span>Can you send that again?</span>
+              <span>Did anyone tell the others?</span>
+              <span>Where’s that number?</span>
+            </div>
+            <div class="leaf bottom">
+              <h2>Save the group chat for horse photos.</h2>
+              <div>
+                <p>
+                  Put the next visit in Paddock Pilot and leave the chat for the
+                  good stuff.
+                </p>
+                <a class="button light" href="#">Create your account</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span class="brand">Paddock Pilot</span>
+      <a class="quiet" href="#">Plans</a><a class="quiet" href="#">Sign in</a>
+    </footer>
+    <div class="studies">
+      <a href="yard.html" aria-current="true">Combined</a
+      ><a href="notes.html">Notes</a><a href="day.html">Day</a
+      ><a href="door.html">Door</a>
+    </div>
+
+    <script src="base.js"></script>
+    <script>
+      const sort = document.querySelector('.sort')
+      const stage = sort.querySelector('.stage')
+      const id = (name) => document.getElementById(name)
+      // Times are [from, to, fade] and, where a phone needs its own, a second set. The order
+      // clears each spot before text arrives there: on wide screens the whiteboard and sticky
+      // notes sit over the heading, on phones Adam's bubble has to pass the vet's row.
+      const phone = matchMedia('(max-width: 799px)')
+      const flights = [
+        ['.n-day', [0.4, 0.56], [0.14, 0.32]],
+        ['.n-time', [0.18, 0.38], [0.22, 0.42]],
+        ['.n-vet', [0.24, 0.44], [0.34, 0.54]],
+        ['.n-dr', [0.32, 0.52], [0.42, 0.62]],
+        ['.n-turn', [0.52, 0.72]],
+        ['.n-adam', [0.62, 0.83], [0.62, 0.83, 0.15]],
+        ['.n-farrier', [0.72, 0.92]],
+      ].map(([sel, wide, small = wide]) => {
+        const el = sort.querySelector(sel)
+        return { el, wide, small, target: id(el.dataset.to) }
+      })
+      const drops = [
+        [sort.querySelector('.n-both'), 0.3],
+        [sort.querySelector('.n-pass'), 0.36],
+      ]
+
+      onMeasure.push(() => {
+        const base = stage.getBoundingClientRect()
+        for (const f of flights) {
+          const goal = (
+            f.target.tagName === 'LI' ? f.target.querySelector('time') : f.target
+          ).getBoundingClientRect()
+          f.turn = parseFloat(getComputedStyle(f.el).getPropertyValue('--turn')) || 0
+          f.y = f.el.offsetTop + f.el.offsetHeight / 2
+          f.dx = goal.left - base.left - f.el.offsetLeft
+          f.dy = goal.top - base.top + goal.height / 2 - f.y
+        }
+      })
+
+      onScene.set(sort, (p) => {
+        const tide = ease(span(p, 0.06, 0.32))
+        const edge = innerHeight * (1 - tide)
+        stage.style.setProperty('--tide', tide)
+        stage.style.setProperty('--gone', span(p, 0.06, 0.2))
+        for (const f of flights) {
+          const [from, to, fade = 0.62] = phone.matches ? f.small : f.wide
+          const raw = span(p, from, to)
+          const t = ease(raw)
+          f.el.style.transform = `translate(${f.dx * t}px, ${f.dy * t}px) scale(${1 - 0.35 * t})`
+          f.el.style.rotate = `${f.turn * (1 - t)}deg`
+          f.el.style.opacity = 1 - span(raw, fade, fade + 0.18)
+          f.el.classList.toggle('wet', f.y + f.dy * t > edge)
+          f.target.style.setProperty('--in', span(raw, fade + 0.18, fade + 0.38))
+        }
+        for (const [el, at] of drops) {
+          el.style.opacity = 1 - span(p, at, at + 0.08)
+          el.classList.toggle('wet', el.offsetTop + el.offsetHeight / 2 > edge)
+        }
+        id('t-intro').style.setProperty('--in', span(p, 0.5, 0.6))
+        id('r-vet').style.setProperty('--in', span(p, 0.34, 0.42))
+      })
+
+      const finale = document.querySelector('.finale')
+      // Turning at a steady angle hides the horse for ages and then shows it all at once.
+      // This turns so that the opening itself widens evenly with the scroll.
+      // It starts as the door scrolls in, so there is never a still green screen to get past.
+      onScene.set(finale, () => {
+        const seen = -finale.getBoundingClientRect().top / innerHeight
+        finale.style.setProperty(
+          '--open',
+          Math.acos(1 - 1.25 * span(seen, -0.3, 0.5) ** 1.4),
+        )
+      })
+    </script>
+  </body>
+</html>

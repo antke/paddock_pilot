@@ -5,7 +5,7 @@ import {
   CountryPage,
 } from '#/components/landing/CountryLandingHero'
 import './country-study.css'
-import { PublicLandingPage } from '#/components/landing/PublicLandingPage'
+import { BoardLandingPage } from '#/components/landing/PublicLandingPage'
 
 export const Route = createFileRoute('/landing-lab/country-study')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -31,7 +31,7 @@ function CountryStudy() {
   const { composition, mode, viewport } = Route.useSearch()
 
   if (mode === 'preview') {
-    if (composition === 'journal') return <PublicLandingPage />
+    if (composition === 'journal') return <BoardLandingPage />
     return (
       <CountryPage>
         <CountryHeader />

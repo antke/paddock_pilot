@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '#/i18n/LocaleProvider'
-import { PublicLandingPage } from './PublicLandingPage'
+import { BoardLandingPage, PublicLandingPage } from './PublicLandingPage'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof RouterModule>()),
@@ -43,9 +43,9 @@ function scrollToBoard() {
   fireEvent.scroll(window)
 }
 
-describe('PublicLandingPage', () => {
+describe('BoardLandingPage', () => {
   it('keeps the approved story, text-only brand and working account routes', () => {
-    render(<PublicLandingPage />)
+    render(<BoardLandingPage />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       'Less admin. More time with your horse.',
     )
@@ -76,7 +76,7 @@ describe('PublicLandingPage', () => {
   })
 
   it('shows the full visit and returns keyboard focus when switching back', () => {
-    render(<PublicLandingPage />)
+    render(<BoardLandingPage />)
     fireEvent.click(reveal())
     expect(
       screen.getByRole('heading', { name: 'Thursday at 11:30.' }),
@@ -100,7 +100,7 @@ describe('PublicLandingPage', () => {
     vi.useFakeTimers()
     vi.stubGlobal('scrollTo', vi.fn())
     vi.stubGlobal('scrollBy', vi.fn())
-    render(<PublicLandingPage />)
+    render(<BoardLandingPage />)
     const board = region()
     board.scrollIntoView = vi.fn()
     fireEvent.click(screen.getByRole('button', { name: 'See how it works' }))
@@ -126,7 +126,7 @@ describe('PublicLandingPage', () => {
 
   it('cancels a pending reveal when returning to the top', () => {
     vi.useFakeTimers()
-    render(<PublicLandingPage />)
+    render(<BoardLandingPage />)
     scrollToBoard()
     vi.stubGlobal('scrollY', 0)
     fireEvent.scroll(window)
@@ -142,7 +142,7 @@ describe('PublicLandingPage', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }))
-    render(<PublicLandingPage />)
+    render(<BoardLandingPage />)
     scrollToBoard()
     expect(reset()).toBeTruthy()
     vi.stubGlobal('scrollY', 0)
@@ -170,7 +170,7 @@ describe('PublicLandingPage', () => {
   })
 
   it('keeps rejected filler and invented commercial proof off the page', () => {
-    const { container } = render(<PublicLandingPage />)
+    const { container } = render(<BoardLandingPage />)
     const copy = (container.textContent ?? '').toLowerCase()
     for (const removed of [
       'for small stable owners and members.',

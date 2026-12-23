@@ -13,7 +13,9 @@ const rawControlOwners = new Set([
   'components/horses/HorseCard.tsx',
   // Public landing examples own their scoped, accessible switches.
   'components/landing/CountryLandingHero.tsx',
+  'components/landing/LandingFooter.tsx',
   'components/landing/PublicLandingPage.tsx',
+  'components/landing/YardLandingPage.tsx',
   'components/landing-lab/variants/country/SameThursday.tsx',
   'components/landing-lab/variants/country/TackRoomBoard.tsx',
   'components/landing-lab/variants/country/YardWeek.tsx',

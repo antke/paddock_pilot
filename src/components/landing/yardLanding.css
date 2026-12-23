@@ -1,0 +1,1000 @@
+/* The scroll-driven landing page. Colours, type and the footer come from publicLanding.css.
+   yardScroll.ts sets [data-live]; without it every section is plain flow. */
+.yl {
+  --mist: #e3ecdf;
+  --sky: #d3e6ee;
+  --pad: clamp(22px, 5.4cqw, 120px);
+}
+.yl :is(h1, h2, h3) {
+  line-height: 1.05;
+}
+.yl-hand {
+  font-family: 'Yard Hand', cursive;
+  font-weight: 400;
+  line-height: 1.23;
+  letter-spacing: -0.02em;
+  font-variant-ligatures: none;
+}
+.yl-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.7em 1.6em;
+  border-radius: 3em;
+  background: var(--sun);
+  color: var(--green);
+  font-size: var(--small);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+.yl-cta:hover {
+  background: var(--paper);
+}
+
+/* The photograph. Each stop frames it with the same numbers yardScroll.ts blends between:
+   --crop is the share of the photo's width in view, --fx and --fy the point it centres on. */
+.yl main {
+  position: relative;
+}
+.yl-print {
+  --turn: 0;
+  --edge: 0;
+  --round: 0;
+  --shade: 0;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: calc(var(--edge) * 1px) solid #fffdf6;
+  border-radius: calc(var(--round) * 1%);
+  background: #5a3a26;
+  box-shadow: 0 1.1em 2.4em -0.9em rgb(42 26 16 / var(--shade));
+  rotate: calc(var(--turn) * 1deg);
+}
+.yl-print img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% / var(--crop));
+  max-width: none;
+  height: auto;
+  transform: translate(calc(var(--fx) * -1%), calc(var(--fy) * -1%));
+}
+[data-stop='hero'] {
+  --crop: 0.74;
+  --fx: 53;
+  --fy: 47;
+  --turn: 3;
+  --edge: 10;
+  --round: 1;
+  --shade: 0.55;
+  aspect-ratio: 4 / 3;
+}
+[data-stop='notes'] {
+  --crop: 0.44;
+  --fx: 64;
+  --fy: 49;
+  --turn: -5;
+  --edge: 7;
+  --round: 1;
+  --shade: 0.5;
+  display: none;
+  aspect-ratio: 4 / 3;
+}
+[data-stop='plan'] {
+  --crop: 0.24;
+  --fx: 62;
+  --fy: 46;
+  --round: 50;
+  aspect-ratio: 1;
+}
+[data-stop='record'] {
+  --crop: 0.28;
+  --fx: 63;
+  --fy: 47;
+  --round: 8.4;
+  aspect-ratio: 1;
+}
+[data-stop='chat'] {
+  --crop: 0.32;
+  --fx: 63;
+  --fy: 47;
+  --round: 4;
+  aspect-ratio: 1;
+}
+[data-stop='flight'] {
+  display: none;
+}
+.yl[data-live] .yl-print:not([data-here]) {
+  opacity: 0;
+}
+.yl[data-live] [data-stop='flight'][data-here] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+}
+
+/* Opening: headline and button in one block beside the print, no taller than they need,
+   so the next section shows below. */
+.yl-hero {
+  background: var(--sky);
+}
+.yl-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(51cqw, 92svh);
+  align-content: center;
+  column-gap: 3.4cqw;
+  padding: 1.4cqw var(--pad) 5.4cqw;
+}
+.yl-cover h1 {
+  align-self: end;
+  font-size: clamp(44px, min(8cqw, 14svh), 200px);
+  line-height: 0.98;
+}
+.yl-cover h1 span {
+  display: block;
+  /* Balancing leaves “More” alone on a line. */
+  text-wrap: wrap;
+}
+.yl-intro {
+  display: grid;
+  grid-area: 2 / 1;
+  gap: 1.3em;
+  align-self: start;
+  justify-items: start;
+  max-width: 24em;
+  margin-top: 2cqw;
+}
+.yl-hero .yl-cta {
+  background: var(--green);
+  color: var(--paper);
+}
+.yl-hero .yl-cta:hover {
+  background: #24533f;
+}
+.yl-portrait {
+  position: relative;
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+}
+.yl-pins {
+  transition: opacity 0.2s;
+}
+/* The notes are stuck to the print, so they go when it leaves. */
+.yl[data-live] .yl-print:not([data-here]) + .yl-pins {
+  opacity: 0;
+}
+[data-pin] {
+  position: absolute;
+  width: max-content;
+  font-size: clamp(20px, 2.2cqw, 42px);
+}
+[data-pin].yl-slip {
+  padding: 0.2em 0.7em;
+}
+[data-pin='juniper'] {
+  right: 4%;
+  bottom: -0.9em;
+  rotate: -5deg;
+}
+[data-pin='juniper-alone'] {
+  bottom: -0.6em;
+  left: -1.4em;
+  display: none;
+  rotate: -5deg;
+}
+[data-pin='bramble'] {
+  bottom: 30%;
+  left: -3%;
+  rotate: 4deg;
+}
+[data-pin='hack'] {
+  top: -1.3em;
+  left: 20%;
+  rotate: 2deg;
+}
+[data-pin='reply'] {
+  top: 11%;
+  right: 5%;
+  border-radius: 1.25em 1.25em 1.25em 0.08em;
+  rotate: -2deg;
+}
+.yl-pins > .yl-bubble {
+  max-width: none;
+  background: var(--paper);
+}
+[data-pin='carrots'] {
+  top: -0.7em;
+  right: -3%;
+  rotate: 5deg;
+}
+.yl-pins > [data-pin='reply'] {
+  background: #e2e8d3;
+  color: var(--green);
+}
+.yl-pins > [data-pin='carrots'] {
+  background: #f4c5a3;
+}
+.yl-line {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2cqw, 36px);
+  padding: clamp(14px, 1.7cqw, 30px) var(--pad);
+  font-size: var(--small);
+  font-weight: 700;
+}
+.yl-line .lp-brand {
+  margin-right: auto;
+}
+.yl-line :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.yl-line :is(a:not(.lp-brand), button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Middle: every note flies to its own line in Thursday's plan. */
+.yl-sort {
+  position: relative;
+  background: var(--paper);
+}
+.yl .yl-sort:focus-visible {
+  outline-offset: -4px;
+}
+.yl-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.yl-ask {
+  display: grid;
+  justify-items: center;
+  gap: 1.2em;
+  padding: 9cqw var(--pad) 3cqw;
+  text-align: center;
+}
+.yl-ask h2 {
+  max-width: 13ch;
+  font-size: clamp(36px, 5.8cqw, 104px);
+}
+.yl-ask p {
+  max-width: 33ch;
+}
+.yl-tide {
+  display: none;
+}
+.yl-plan {
+  order: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  align-content: center;
+  gap: 5cqw;
+  padding: 7cqw var(--pad);
+  background: var(--green);
+  color: var(--paper);
+}
+.yl-plan h2 {
+  font-size: clamp(46px, 7.4cqw, 140px);
+}
+.yl-plan-intro {
+  max-width: 22em;
+  margin-top: 1.1em;
+  color: var(--mist);
+}
+.yl-rows li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  align-items: baseline;
+  gap: 0 1.2em;
+  padding: clamp(12px, 3.1svh, 40px) 0;
+}
+.yl-rows li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #e6eed955;
+  transform: scaleX(var(--in, 1));
+  transform-origin: left;
+}
+.yl-rows time,
+.yl-rows h3 {
+  font-family: var(--country-display);
+  font-weight: 465;
+  letter-spacing: -0.025em;
+}
+.yl-rows time {
+  font-size: clamp(24px, 2.9cqw, 56px);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.yl-rows h3 {
+  font-size: clamp(22px, 2.75cqw, 52px);
+  text-wrap: balance;
+}
+.yl .yl-rows p {
+  grid-column: 2;
+  margin-top: 0.35em;
+  color: var(--mist);
+  line-height: 1.45;
+}
+.yl-vet-row time {
+  color: var(--sun);
+}
+.yl-vet-row .yl-print {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: clamp(48px, 5.4cqw, 96px);
+  translate: 0 -50%;
+}
+
+.yl-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 26px 48px;
+  padding: 0 var(--pad) 8cqw;
+  font-size: clamp(19px, 2.3cqw, 44px);
+}
+.yl-note {
+  width: max-content;
+  max-width: 84cqw;
+  rotate: var(--turn, 0deg);
+}
+.yl-ink {
+  color: #213b52;
+}
+.yl-red {
+  color: var(--brown);
+}
+.yl-ink,
+.yl-red {
+  transition: color 0.25s;
+}
+.yl-note del {
+  text-decoration-color: var(--brown);
+  text-decoration-thickness: 0.1em;
+}
+.yl-slip {
+  padding: 0.7em 0.95em;
+  background: var(--sun);
+  color: #462c20;
+}
+.yl-bubble {
+  max-width: 15em;
+  padding: 0.7em 1.15em;
+  border-radius: 1.25em 1.25em 0.08em 1.25em;
+  background: #d3e6ee;
+  color: #153542;
+  font-size: clamp(14px, 1.45cqw, 26px);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.yl-bubble small {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: 0.82em;
+  font-weight: 600;
+}
+[data-note='day'] {
+  --x: 6%;
+  --y: 12%;
+  --turn: -4deg;
+  font-size: 1.5em;
+}
+[data-note='vet'] {
+  --x: 7%;
+  --y: 22%;
+  --turn: -4deg;
+  font-size: 1.35em;
+}
+[data-note='both'] {
+  --x: 22%;
+  --y: 17%;
+  --turn: 8deg;
+  position: relative;
+}
+[data-note='both'] svg {
+  position: absolute;
+  inset: -25% -22%;
+  width: 144%;
+  max-width: none;
+  height: 144%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+}
+[data-note='doctor'] {
+  --x: 8%;
+  --y: 41%;
+  --turn: -4deg;
+}
+[data-note='adam'] {
+  --x: 6%;
+  --y: 65%;
+  --turn: 3deg;
+  border-radius: 0.08em 1.25em 1.25em;
+  background: #e2e8d3;
+  color: var(--green);
+}
+[data-note='turnout'] {
+  --x: 78%;
+  --y: 11%;
+  --turn: 6deg;
+  background: #f4c5a3;
+}
+[data-note='time'] {
+  --x: 73%;
+  --y: 42%;
+  font-size: clamp(16px, 1.75cqw, 32px);
+}
+[data-note='passports'] {
+  --x: 77%;
+  --y: 62%;
+  --turn: 3deg;
+}
+[data-note='farrier'] {
+  --x: 70%;
+  --y: 80%;
+  --turn: -3deg;
+}
+[data-note='hay'] {
+  --x: 63%;
+  --y: 8%;
+  --turn: -6deg;
+}
+[data-note='rug'] {
+  --x: 63%;
+  --y: 62%;
+  --turn: -8deg;
+}
+[data-note='sunday'] {
+  --x: 17%;
+  --y: 86%;
+  --turn: -3deg;
+}
+
+.yl[data-live] .yl-sort {
+  height: 230svh;
+}
+.yl[data-live] .yl-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+.yl[data-live] :is(.yl-ask, .yl-plan, .yl-notes, .yl-tide) {
+  position: absolute;
+  inset: 0;
+}
+.yl[data-live] [data-stop='notes'] {
+  position: absolute;
+  bottom: 9%;
+  left: calc(50% - var(--wide) / 2);
+  display: block;
+  width: var(--wide);
+  --wide: min(24cqw, 42svh);
+}
+.yl[data-live] .yl-ask {
+  align-content: center;
+  padding-block: 0 30svh;
+  opacity: calc(1 - var(--gone, 0));
+  transform: translateY(calc(var(--gone, 0) * -9svh));
+}
+.yl[data-live] .yl-plan {
+  padding-block: 0;
+  background: none;
+}
+.yl[data-live] .yl-tide {
+  display: block;
+  background: var(--green);
+  transform: translateY(calc((1 - var(--tide, 0)) * 101%));
+}
+.yl[data-live] .yl-notes {
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+.yl[data-live] .yl-note {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.yl[data-live] .yl-ink[data-wet] {
+  color: var(--paper);
+}
+.yl[data-live] .yl-red[data-wet] {
+  color: #f0ab97;
+}
+.yl[data-live] .yl-lands {
+  opacity: var(--in, 0);
+}
+
+/* The record: Juniper's page in the app. Its tabs slide by, one question each.
+   Without motion the questions stack and the last tab stays open. */
+.yl-record {
+  position: relative;
+  background: var(--paper);
+}
+.yl-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6cqw;
+  padding: 7cqw var(--pad);
+}
+.yl-views {
+  display: grid;
+  gap: 5cqw;
+  max-width: 32em;
+}
+.yl-views > div {
+  display: grid;
+  gap: 1.4em;
+}
+.yl-views h2 {
+  font-size: clamp(36px, 5cqw, 88px);
+}
+.yl-screen {
+  container: app / inline-size;
+  width: min(42cqw, 84svh);
+}
+/* --u is one of the app's own pixels at this size. */
+.yl-app {
+  --u: calc(100cqi / 620);
+  --ink: #30372f;
+  --quiet: #52594f;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--u) * 20) calc(var(--u) * 20) 0;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 18);
+  background: #eeece8;
+  box-shadow: 0 0 0 1px #12392d2e;
+  color: var(--quiet);
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: calc(var(--u) * 15);
+  line-height: 1.6;
+}
+.yl-app-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--u) * 16);
+}
+.yl-app-head b {
+  display: block;
+  color: var(--ink);
+  font-family: 'Alegreya', serif;
+  font-size: calc(var(--u) * 48);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.yl-app-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 96);
+  aspect-ratio: 1;
+  border-radius: calc(var(--u) * 8);
+  background: #dfe2d8;
+  font-size: calc(var(--u) * 24);
+  font-weight: 600;
+}
+.yl-app-photo .yl-print {
+  position: absolute;
+  inset: 0;
+}
+.yl-app-tabs {
+  position: relative;
+  display: flex;
+  margin-top: calc(var(--u) * 18);
+  border-bottom: 1px solid #c9d0c6;
+}
+.yl-app-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  height: calc(var(--u) * 44);
+  padding: 0 calc(var(--u) * 14);
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+}
+/* A bigger target than the scaled-down tab. */
+.yl-app-tabs button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.yl-app-tabs svg {
+  width: calc(var(--u) * 17);
+  height: auto;
+}
+.yl-app-tabs i {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  display: none;
+  width: var(--line, 0);
+  height: calc(var(--u) * 2.5);
+  background: var(--ink);
+  transform: translateX(var(--from, 0));
+}
+.yl .yl-app-tabs button:hover {
+  color: var(--ink);
+}
+.yl-app-tabs [aria-pressed='true'] {
+  box-shadow: 0 calc(var(--u) * 2.5) 0 calc(var(--u) * -0.5) var(--ink);
+  color: var(--ink);
+}
+.yl-app-window {
+  min-height: 0;
+  overflow: hidden;
+}
+.yl-app-panels {
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  align-items: start;
+  gap: calc(var(--u) * 40);
+  transform: translateX(calc(var(--tab, 2) * (-100% - var(--u) * 40)));
+}
+.yl-app-panels img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.yl-app-panels picture {
+  padding-block: calc(var(--u) * 22) calc(var(--u) * 20);
+}
+.yl[data-live] .yl-record {
+  height: 220svh;
+}
+.yl[data-live] .yl-desk {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding-block: 0;
+}
+/* On a short screen the app keeps its size and its panels scroll (see yardScroll.ts). */
+.yl[data-live] .yl-app {
+  max-height: 90svh;
+}
+.yl[data-live] .yl-views {
+  align-items: center;
+}
+.yl[data-live] .yl-views > div {
+  grid-area: 1 / 1;
+  opacity: var(--on, 0);
+  transform: translateX(calc(var(--off, 0) * 5cqw));
+}
+.yl[data-live] .yl-app-tabs button {
+  box-shadow: none;
+  color: color-mix(in srgb, var(--ink) calc(var(--on, 0) * 100%), var(--quiet));
+}
+.yl[data-live] .yl-app-tabs i {
+  display: block;
+}
+
+/* Ending: a yard chat that gets back to the good stuff. */
+.yl-finale {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 7cqw;
+  padding: 7cqw var(--pad);
+  background: var(--green);
+  color: var(--paper);
+}
+.yl-finale > div {
+  display: grid;
+  justify-items: start;
+  gap: 1.4em;
+  max-width: 32em;
+}
+.yl-finale h2 {
+  font-size: clamp(36px, 5cqw, 88px);
+}
+.yl-chat {
+  display: grid;
+  gap: 0.8em;
+  justify-items: start;
+  width: 100%;
+  max-width: 30em;
+}
+.yl-chat .yl-bubble {
+  max-width: 18em;
+  border-radius: 1.25em 1.25em 1.25em 0.08em;
+  font-size: clamp(16px, 1.3cqw, 24px);
+}
+.yl-chat .yl-adam {
+  background: #e2e8d3;
+  color: var(--green);
+}
+.yl-chat .yl-mine {
+  justify-self: end;
+}
+.yl-chat .yl-mine .yl-bubble {
+  border-radius: 1.25em 1.25em 0.08em;
+  background: var(--paper);
+  color: var(--green);
+}
+.yl-chat .yl-print {
+  width: 15em;
+  max-width: 100%;
+  margin: 0.5em 0 0.7em;
+}
+.yl[data-live] .yl-chat .yl-bubble {
+  opacity: var(--in, 0);
+  transform: translateY(calc((1 - var(--in, 0)) * 1.6em));
+}
+
+@media (max-width: 1099px) {
+  .yl-cover {
+    grid-template-columns: minmax(0, 1fr) 43cqw;
+  }
+  [data-pin='hack'] {
+    left: -2%;
+  }
+}
+@media (min-width: 800px) and (max-width: 1099px) {
+  /* Room for the horse at the end of the row. */
+  .yl-rows .yl-vet-row {
+    padding-right: 60px;
+  }
+}
+@media (min-width: 800px) and (max-width: 1099px) and (orientation: portrait) {
+  .yl-ask h2 {
+    font-size: 7cqw;
+  }
+  .yl[data-live] [data-stop='notes'] {
+    --wide: 34cqw;
+  }
+  [data-note='sunday'] {
+    --x: 11%;
+  }
+  .yl-desk {
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: 4cqw;
+  }
+  .yl-views {
+    justify-self: start;
+  }
+  .yl-screen {
+    width: min(100%, 52svh);
+  }
+}
+@media (max-width: 799px) {
+  .yl {
+    --body: 16px;
+    --small: 14px;
+  }
+  .yl-see {
+    display: none !important;
+  }
+  .yl-cover {
+    grid-template-rows: repeat(4, auto);
+    grid-template-columns: 100%;
+    padding-block: 4px 32px;
+  }
+  .yl-cover h1 {
+    display: grid;
+    grid-area: 1 / 1 / 4 / 2;
+    grid-template-rows: subgrid;
+    font-size: clamp(38px, 11.6cqw, 72px);
+  }
+  .yl-cover h1 span:last-child {
+    grid-row: 3;
+  }
+  .yl-portrait {
+    grid-area: 2 / 1;
+    justify-self: end;
+    width: min(92%, 46svh);
+    margin-block: 18px 22px;
+  }
+  .yl-intro {
+    grid-area: 4 / 1;
+    align-self: start;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  [data-pin].yl-slip {
+    padding: 0.1em 0.5em;
+  }
+  [data-pin='juniper-alone'] {
+    display: block;
+  }
+  /* The phone's crop has no Bramble in it, and no room for the shopping. */
+  [data-pin='juniper'],
+  [data-pin='carrots'],
+  [data-pin='bramble'],
+  [data-note='hay'],
+  [data-note='rug'],
+  [data-note='sunday'] {
+    display: none;
+  }
+  [data-pin='hack'] {
+    top: -12px;
+    right: -6px;
+    left: auto;
+  }
+  [data-pin='reply'] {
+    top: auto;
+    right: -10px;
+    bottom: 7%;
+  }
+  [data-stop='hero'] {
+    --crop: 0.56;
+    --fx: 62;
+    --fy: 49;
+    --edge: 7;
+    aspect-ratio: 5 / 4;
+  }
+  [data-stop='notes'] {
+    --crop: 0.34;
+    --fx: 63;
+    --fy: 47;
+    --edge: 5;
+    aspect-ratio: 1;
+  }
+  .yl[data-live] [data-stop='notes'] {
+    --wide: 25cqw;
+    bottom: 5%;
+    left: 68%;
+  }
+  .yl-screen {
+    width: 100%;
+  }
+  .yl-plan {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .yl .yl-plan-intro {
+    margin-top: 0.6em;
+    line-height: 1.45;
+  }
+  .yl-rows li {
+    grid-template-columns: 3.9em 1fr;
+    gap: 0 10px;
+  }
+  .yl[data-live] .yl-ask {
+    align-content: start;
+    gap: 14px;
+    padding-top: 13svh;
+  }
+  .yl-notes {
+    font-size: 21px;
+  }
+  [data-note='day'] {
+    --x: 6%;
+    --y: 43%;
+    font-size: 1.35em;
+  }
+  [data-note='vet'] {
+    --x: 6%;
+    --y: 48.5%;
+    font-size: 1.25em;
+  }
+  [data-note='both'] {
+    --x: 38%;
+    --y: 43%;
+  }
+  [data-note='turnout'] {
+    --x: 57%;
+    --y: 38%;
+    font-size: 0.9em;
+  }
+  [data-note='time'] {
+    --x: 40%;
+    --y: 52.5%;
+    z-index: 1;
+  }
+  [data-note='doctor'] {
+    --x: 5%;
+    --y: 67%;
+  }
+  [data-note='passports'] {
+    --x: 63%;
+    --y: 69%;
+  }
+  [data-note='adam'] {
+    --x: 14%;
+    --y: 78%;
+  }
+  [data-note='farrier'] {
+    --x: 8%;
+    --y: 94%;
+  }
+  .yl-desk {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-block: 60px;
+  }
+  .yl-views {
+    gap: 36px;
+  }
+  .yl-views > div {
+    gap: 12px;
+  }
+  .yl-views h2 {
+    font-size: clamp(30px, 9cqw, 56px);
+  }
+  .yl-app {
+    --u: calc(100cqi / 440);
+    padding-inline: calc(var(--u) * 16);
+  }
+  .yl-app-head b {
+    font-size: calc(var(--u) * 36);
+  }
+  .yl-app-photo {
+    width: calc(var(--u) * 64);
+  }
+  /* The app fills what the question leaves and runs off the bottom; its panels scroll. */
+  .yl[data-live] .yl-desk {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 30px;
+  }
+  .yl[data-live] .yl-views {
+    align-items: start;
+  }
+  .yl[data-live] .yl-screen {
+    height: 100%;
+  }
+  .yl[data-live] .yl-app {
+    height: 100%;
+    max-height: none;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .yl-finale {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    padding-block: 60px;
+  }
+  /* The thread leads into the headline, and the button ends the page. */
+  .yl-chat {
+    order: -1;
+  }
+}
+@media (max-width: 359px) {
+  /* No room beside the vet's number, so the round picture sits under the time. */
+  .yl-vet-row .yl-print {
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: 0;
+    width: 36px;
+    translate: none;
+  }
+  .yl-notes {
+    font-size: 17px;
+  }
+  .yl-bubble,
+  [data-note='time'] {
+    font-size: 12px;
+  }
+  [data-note='time'] {
+    --x: 34%;
+  }
+  [data-note='adam'] {
+    --y: 77%;
+  }
+}

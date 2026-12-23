@@ -10,14 +10,14 @@ type LandingLabVariantDefinition = {
   component: LazyExoticComponent<ComponentType<LandingLabVariantProps>>
 }
 
-// Round three: the live page first, then the five structures it was merged from,
+// Round three: the merged board page first (live in Polish), then the five structures it was merged from,
 // all inside the country landing's world.
 export const currentLandingLabVariants = [
   {
     id: 'clean-board',
     label: 'Clean Board',
     thesis:
-      'The live landing page shows how scattered notes and messages about a vet visit become one shared plan, leaving more time for the horses.',
+      'The merged board page shows how scattered notes and messages about a vet visit become one shared plan, leaving more time for the horses.',
     component: lazy(() => import('./variants/country/CleanBoard')),
   },
   {
